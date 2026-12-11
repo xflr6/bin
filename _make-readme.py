@@ -33,9 +33,9 @@ def iterhelp(directory: pathlib.Path = ROOT, /, *,
         if path.name.startswith('_'):
             continue
         cmd = [sys.executable, path, '--help']
-        proc = subprocess.run(cmd, stdout=subprocess.PIPE, encoding=ENCODING)
-        stdout = proc.stdout if not proc.returncode else None
-        yield path.name, ' '.join(map(str, cmd[1:])), stdout
+        proc = subprocess.run(cmd, check=True, capture_output=True,
+                              encoding=ENCODING)
+        yield path.name, ' '.join(map(str, cmd[1:])), proc.stdout
 
 
 usage = '\n\n\n'.join(TEMPLATE.format(name=name, cmd=cmd, output=stdout.rstrip())
