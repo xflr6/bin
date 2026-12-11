@@ -145,11 +145,20 @@ def squashfs_image(source_dir: pathlib.Path, dest_dir: pathlib.Path, *, name: st
     log('', f'os.umask({oct(set_umask)}')
     os.umask(set_umask)
 
-    (cmd, kwargs) = run_args_kwargs(source_dir, dest_path,
-                                    exclude_file=exclude_file,
-                                    comp=comp,
-                                    set_path=set_path,
-                                    quiet=quiet)
+    cmd = ['mksquashfs', source_dir, dest_path, '-noappend']
+    if exclude_file is not None:
+        log(f'mksquashfs exclude file: {exclude_file}')
+        cmd += ['-ef', exclude_file]
+    if comp is not None:
+        log(f'mksquashfs compression: {comp}')
+        cmd += ['-comp', comp]
+
+    # CAVEAT: env cannot override PATH on Windows
+    # see https://docs.python.org/3/library/subprocess.html#subprocess.Popen
+    kwargs = {'env': {'PATH': set_path}}
+    if quiet:
+        kwargs.setdefault('stdout', subprocess.DEVNULL)
+        kwargs.setdefault('stderr', subprocess.DEVNULL)
 
     log(f'subprocess.run({cmd}, **{kwargs})')
     if not quiet:
@@ -188,27 +197,6 @@ def squashfs_image(source_dir: pathlib.Path, dest_dir: pathlib.Path, *, name: st
 
 
 log = functools.partial(print, file=sys.stderr, sep='\n')
-
-
-def run_args_kwargs(source_dir: pathlib.Path, dest_path: pathlib.Path, *,
-                    exclude_file: pathlib.Path | None,
-                    comp: str, set_path: str, quiet: bool):
-    cmd = ['mksquashfs', source_dir, dest_path, '-noappend']
-    if exclude_file is not None:
-        log(f'mksquashfs exclude file: {exclude_file}')
-        cmd += ['-ef', exclude_file]
-    if comp is not None:
-        log(f'mksquashfs compression: {comp}')
-        cmd += ['-comp', comp]
-
-    # CAVEAT: env cannot override PATH on Windows
-    # see https://docs.python.org/3/library/subprocess.html#subprocess.Popen
-    kwargs = {'env': {'PATH': set_path}}
-    if quiet:
-        kwargs.setdefault('stdout', subprocess.DEVNULL)
-        kwargs.setdefault('stderr', subprocess.DEVNULL)
-
-    return cmd, kwargs
 
 
 def format_permissions(stat_result, /) -> str:
