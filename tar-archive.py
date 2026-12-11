@@ -152,10 +152,13 @@ def tar_archive(source_dir: pathlib.Path, dest_dir: pathlib.Path, *, name: str,
     log(*(f"{infos['n_' + c]} {c}" for c in counts), sep=', ', end=')\n')
     log(f"file size sum: {infos['n_bytes']:_d} bytes")
 
-    (cmd, kwargs) = run_args_kwargs(source_dir, dest_path,
-                                    auto_compress=not no_auto_compress,
-                                    set_path=set_path)
-
+    cmd = ['tar', '--create', '--file', dest_path,
+           '--files-from', '-', '--null', '--verbatim-files-from']
+    if not no_auto_compress:
+        cmd.append('--auto-compress')
+    # CAVEAT: env cannot override PATH on Windows
+    # see https://docs.python.org/3/library/subprocess.html#subprocess.Popen
+    kwargs = {'cwd': source_dir, 'env': {'PATH': set_path}, 'encoding': ENCODING}
     log(f'subprocess.Popen({cmd}, **{kwargs})')
     start = time.monotonic()
     with subprocess.Popen(cmd, stdin=subprocess.PIPE, **kwargs) as proc:
@@ -279,21 +282,6 @@ def iterfiles(root, /, exclude_match, *, infos=None,
                      n_other=n_other,
                      n_bytes=n_bytes,
                      n_excluded=n_excluded)
-
-
-def run_args_kwargs(source_dir, dest_path, *,
-                    auto_compress: bool, set_path: str,
-                    encoding: str = ENCODING):
-    cmd = ['tar', '--create', '--file', dest_path,
-           '--files-from', '-', '--null', '--verbatim-files-from']
-    if auto_compress:
-        cmd.append('--auto-compress')
-
-    # CAVEAT: env cannot override PATH on Windows
-    # see https://docs.python.org/3/library/subprocess.html#subprocess.Popen
-    return cmd, {'cwd': source_dir,
-                 'env': {'PATH': set_path},
-                 'encoding': encoding}
 
 
 def format_permissions(stat_result, /) -> str:
