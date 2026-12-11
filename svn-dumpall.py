@@ -119,11 +119,11 @@ def svn_dumpall(target_dir: pathlib.Path, *repo_dirs: pathlib.Path, name: str,
 
     filter_cmds = []
     suffix = pathlib.Path(name).suffix
-    if not no_auto_compress:
-        if (compress_cmd := COMPRESS.get(suffix)) is not None:
-            filter_cmds.append(compress_cmd)
-    elif suffix in COMPRESS:
-        raise ValueError(f'{no_auto_compress=} but {name=} with compress {suffix=}')
+    if no_auto_compress:
+        if suffix in COMPRESS:
+            raise ValueError(f'{no_auto_compress=} but {name=} with compress {suffix=}')
+    elif (compress_cmd := COMPRESS.get(suffix)) is not None:
+        filter_cmds.append(compress_cmd)
 
     # CAVEAT: env cannot override PATH on Windows
     # see https://docs.python.org/3/library/subprocess.html#subprocess.Popen
