@@ -101,8 +101,8 @@ def run_pip(args: Sequence[str], /, *,
 def run(cmd: Sequence[str | os.PathLike[str]], /, *,
         capture_output: bool) -> subprocess.CompletedProcess[str]:
     print(f'subprocess.run({cmd})', file=sys.stderr)
-    return subprocess.run(cmd, check=True, text=True,
-                          capture_output=capture_output)
+    return subprocess.run(cmd, check=True, capture_output=capture_output,
+                          text=True)
 
 
 @dataclasses.dataclass(frozen=True)

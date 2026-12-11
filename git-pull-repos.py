@@ -82,7 +82,7 @@ def git_pull_repos(target_dir: pathlib.Path, *repo_urls: str,
 
         print(f'subprocess.run({cmd}, cwd={cwd})')
         log(f'{"[ start git ]":-^80}')
-        proc = subprocess.run(cmd, cwd=cwd, check=True)
+        proc = subprocess.run(cmd, check=True, cwd=cwd)
         log(f'{"[ end git ]":-^80}')
         log(f'returncode: {proc.returncode}')
 

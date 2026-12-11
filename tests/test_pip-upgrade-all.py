@@ -61,10 +61,10 @@ def test_main(capsys, mocker, mock_run, mock_input, pip_list_out, input_answers,
                           + pip_list_out)
 
     list_call = mocker.call([mocker.ANY, '-m', 'pip', 'list', '--outdated'],
-                            check=True, text=True, capture_output=True)
+                            check=True, capture_output=True, text=True)
     install_call = mocker.call([mocker.ANY, '-m', 'pip', 'install', '--upgrade']
                                + upgraded_packages,
-                               check=True, text=True, capture_output=False)
+                               check=True, capture_output=False, text=True)
     if not asked_packages or not upgraded_packages:
         assert mock_run.mock_calls == [list_call]
         if not asked_packages:

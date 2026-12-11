@@ -92,7 +92,7 @@ def git_pull_gists(target_dir: pathlib.Path, gh_username: str, *,
         print(f'subprocess.run({cmd}, cwd={cwd})')
         log(f'{"[ start git ]":-^80}')
         try:
-            proc = subprocess.run(cmd, cwd=cwd, check=True)
+            proc = subprocess.run(cmd, check=True, cwd=cwd)
         except subprocess.CalledProcessError as e:  # pragma: no cover
             n_failed += 1
             log(f'{"[ end git ]":-^80}')

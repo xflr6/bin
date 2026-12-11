@@ -28,11 +28,11 @@ def test_main(tmp_path, mocker, mock_run, http_resp):
                                 mocker.call.__exit__(None, None, None),
                                 mocker.call.info()])
 
-    clone = mocker.call(['git', 'clone', '--mirror', absent_url],
-                        cwd=tmp_path, check=True)
+    clone = mocker.call(['git', 'clone', '--mirror', absent_url], check=True,
+                        cwd=tmp_path)
 
-    update = mocker.call(['git', 'remote', 'update'],
-                         cwd=present, check=True)
+    update = mocker.call(['git', 'remote', 'update'], check=True,
+                         cwd=present)
 
     assert mock_run.call_args_list == [update, clone]
 
