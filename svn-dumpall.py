@@ -111,11 +111,23 @@ def svn_dumpall(target_dir: pathlib.Path, *repo_dirs: pathlib.Path, name: str,
     print(f'svnadmin dump {len(repo_dirs)} repo(s) into: {target_dir}/')
     log(f'file name template: {name}')
 
-    (cmd, filter_cmds, kwargs) = pipe_args_kwargs(name,
-                                                  deltas=not no_deltas,
-                                                  auto_compress=not no_auto_compress,
-                                                  quiet=not verbose,
-                                                  set_path=set_path)
+    cmd = ['svnadmin', 'dump']
+    if not no_deltas:
+        cmd.append('--deltas')
+    if not verbose:
+        cmd.append('--quiet')
+
+    filter_cmds = []
+    suffix = pathlib.Path(name).suffix
+    if not no_auto_compress:
+        if (compress_cmd := COMPRESS.get(suffix)) is not None:
+            filter_cmds.append(compress_cmd)
+    elif suffix in COMPRESS:
+        raise ValueError(f'{no_auto_compress=} but {name=} with compress {suffix=}')
+
+    # CAVEAT: env cannot override PATH on Windows
+    # see https://docs.python.org/3/library/subprocess.html#subprocess.Popen
+    kwargs = {'env': {'PATH': set_path}}
 
     caption = ' | '.join(c for c, *_ in ([cmd] + filter_cmds))
 
@@ -160,30 +172,6 @@ def svn_dumpall(target_dir: pathlib.Path, *repo_dirs: pathlib.Path, name: str,
 
 
 log = functools.partial(print, file=sys.stderr, sep='\n')
-
-
-def pipe_args_kwargs(name, *,
-                     deltas: bool,
-                     auto_compress: bool,
-                     quiet: bool,
-                     set_path):
-    cmd = ['svnadmin', 'dump']
-    if deltas:
-        cmd.append('--deltas')
-    if quiet:
-        cmd.append('--quiet')
-
-    filter_cmds = []
-    suffix = pathlib.Path(name).suffix
-    if auto_compress:
-        if (compress_cmd := COMPRESS.get(suffix)) is not None:
-            filter_cmds.append(compress_cmd)
-    elif suffix in COMPRESS:
-        raise ValueError(f'{auto_compress=} but {name=} with compress {suffix=}')
-
-    # CAVEAT: env cannot override PATH on Windows
-    # see https://docs.python.org/3/library/subprocess.html#subprocess.Popen
-    return cmd, filter_cmds, {'env': {'PATH': set_path}}
 
 
 def run_pipe(cmd, /, *filter_cmds, check: bool = False, **kwargs):
