@@ -24,20 +24,18 @@ EXPORT = '''
 ENCODING = 'utf-8'
 
 
-def test_main(capsys, mocker, http_resp):
-    http_resp.info.return_value = {
-        'content-type': f'application/xml; charset={ENCODING}',
-        'content-disposition': 'attachment;filename=spam.xml',
-        'content-encoding': 'gzip'}
-
-    with gzip.open(http_resp, mode='wt', encoding=ENCODING) as f:
+def test_main(capsys, mocker, http_response):
+    http_response.headers.add_header('Content-Type', 'application/xml',
+                                     charset=ENCODING)
+    http_response.headers.add_header('Content-Disposition', 'attachment',
+                                     filename='spam.xml')
+    http_response.headers.add_header('Content-Encoding', 'gzip')
+    with gzip.open(http_response, mode='wt', encoding=ENCODING) as f:
         f.write(EXPORT)
-
-    http_resp.seek(0)
-    http_resp.reset_mock()
-
+    http_response.seek(0)
+    http_response.reset_mock()
     urlopen = mocker.patch('urllib.request.urlopen', autospec=True,
-                           return_value=http_resp)
+                           return_value=http_response)
 
     page_title = 'Spam'
     search_string = 'spam'
@@ -57,6 +55,7 @@ def test_main(capsys, mocker, http_resp):
     assert req.headers['Accept-encoding'] == 'gzip'
     assert req.headers['User-agent'].startswith('Mozilla')
 
-    http_resp.assert_has_calls([mocker.call.__enter__(),
-                                mocker.call.info(),
-                                mocker.call.read(mocker.ANY)])
+    http_response.assert_has_calls([mocker.call.__enter__(),
+                                    mocker.call.read(mocker.ANY)])
+    http_response.assert_has_calls([mocker.call.read(mocker.ANY),
+                                    mocker.call.__exit__(None, None, None)])

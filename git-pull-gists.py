@@ -123,8 +123,11 @@ def itergists(*, username: str):
     while url is not None:
         log(f'urllib.request.urlopen({url})')
         with urllib.request.urlopen(url) as u:
+            assert u.headers.get_content_type() == 'application/json'
+            assert u.headers.get_content_charset() == 'utf-8'
             yield from json.load(u)
-        links = [l.partition('; ') for l in u.info().get('Link', '').split(', ')]
+        links = u.headers.get('Link', '').split(', ')
+        links = [l.partition('; ') for l in links]
         links = {r: u.partition('<')[2].partition('>')[0] for u, _, r in links}
         url = links.get('rel="next"')
 

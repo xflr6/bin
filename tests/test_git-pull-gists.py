@@ -4,7 +4,7 @@ import json
 git_pull_gists = importlib.import_module('git-pull-gists')
 
 
-def test_main(tmp_path, mocker, mock_run, http_resp):
+def test_main(tmp_path, mocker, mock_run, http_response):
     present = tmp_path / 'present.git'
     present.mkdir()
 
@@ -12,21 +12,25 @@ def test_main(tmp_path, mocker, mock_run, http_resp):
     assert not absent.exists()
     absent_url = f'git@example.com:spam/{absent.name}'
 
-    http_resp.read.return_value = json.dumps([
+    http_response.headers.add_header('Content-Type', 'application/json',
+                                     charset='utf-8')
+    http_response.headers.add_header('Link', '')
+    http_response.write(json.dumps([
         {'git_push_url': f'git@example.com:spam/{present.name}'},
-        {'git_push_url': absent_url}])
+        {'git_push_url': absent_url}]).encode('utf-8'))
+    http_response.seek(0)
+    http_response.reset_mock()
 
     urlopen = mocker.patch('urllib.request.urlopen', autospec=True,
-                           return_value=http_resp)
+                           return_value=http_response)
 
     assert git_pull_gists.main([str(tmp_path), 'spam']) is None
 
     urlopen.assert_called_once_with('https://api.github.com/users/spam/gists')
 
-    http_resp.assert_has_calls([mocker.call.__enter__(),
-                                mocker.call.read(),
-                                mocker.call.__exit__(None, None, None),
-                                mocker.call.info()])
+    http_response.assert_has_calls([mocker.call.__enter__(),
+                                    mocker.call.read(),
+                                    mocker.call.__exit__(None, None, None)])
 
     clone = mocker.call(['git', 'clone', '--mirror', absent_url], check=True,
                         cwd=tmp_path)

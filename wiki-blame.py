@@ -12,6 +12,7 @@ import argparse
 from collections.abc import Mapping, Sequence
 import functools
 import gzip
+import http.client
 import re
 import sys
 import urllib.parse
@@ -96,18 +97,16 @@ def make_request(url: str, /, title: str, *,
     return urllib.request.Request(url, data=data, headers=headers)
 
 
-def parse_response(response, /, *,
+def parse_response(response: http.client.HTTPResponse, /, *,
                    encoding: str = ENCODING) -> etree.ElementTree:
-    info = response.info()
-    headers = {h: info.get(h) for h in ('content-type',
-                                        'content-disposition',
-                                        'content-encoding')}
-    for key, value in headers.items():
-        log(f'{key}: {value}')
-    assert headers['content-type'] == f'application/xml; charset={encoding}'
-    assert headers['content-disposition'].startswith('attachment;filename=')
-    assert headers['content-encoding'] == 'gzip'
-
+    headers = response.headers
+    for h in ('Content-Type', 'Content-Disposition', 'Content-Encoding'):
+        log(f'{h.lower()}: {headers[h]}')
+    assert headers.get_content_type() == 'application/xml'
+    assert headers.get_content_charset() == encoding
+    assert headers.get_content_disposition() == 'attachment'
+    assert headers.get_filename('').endswith('.xml')
+    assert headers['Content-Encoding'] == 'gzip'
     with gzip.open(response) as f:
         return etree.parse(f)
 

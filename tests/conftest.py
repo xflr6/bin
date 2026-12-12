@@ -60,13 +60,14 @@ def mock_run(mocker, completed_proc):
 
 
 @pytest.fixture
-def http_resp(mocker, name='urllib.request.urlopen()'):
-    result = mocker.NonCallableMock(http.client.HTTPResponse, name=name,
-                                    wraps=io.BytesIO())
-
-    result.attach_mock(mocker.Mock(return_value=result), '__enter__')
-    result.attach_mock(mocker.Mock(), '__exit__')
-
-    result.attach_mock(mocker.Mock(return_value={}), 'info')
-
+def http_response(mocker, name='urllib.request.urlopen()'):
+    result = mocker.create_autospec(http.client.HTTPResponse, instance=True,
+                                    name=name,
+                                    headers=http.client.HTTPMessage())
+    buf = io.BytesIO()
+    result.configure_mock(**{'__enter__.return_value': result,
+                             'read.side_effect': buf.read,
+                             'write.side_effect': buf.write,
+                             'flush.side_effect': buf.flush,
+                             'seek.side_effect': buf.seek})
     return result
