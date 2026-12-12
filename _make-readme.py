@@ -2,7 +2,7 @@
 
 """Insert --help output of *.py as usage into README.md file."""
 
-from collections.abc import Iterable
+from collections.abc import Iterator
 import pathlib
 import subprocess
 import sys

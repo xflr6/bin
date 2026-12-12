@@ -74,7 +74,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
                         help="don't pass --auto-compress to tar")
 
     def user(s: str, /) -> str:
-        import pwd  # Availability: Unix 
+        import pwd  # Availability: Unix
         try:
             pwd.getpwnam(s)
         except KeyError:
