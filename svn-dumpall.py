@@ -102,8 +102,8 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
 
 
 def svn_dumpall(target_dir: pathlib.Path, *repo_dirs: pathlib.Path, name: str,
-                no_auto_compress: bool,
-                no_deltas: bool,
+                auto_compress: bool,
+                deltas: bool,
                 chmod: int,
                 set_path: str,
                 verbose: bool) -> str | None:
@@ -112,18 +112,18 @@ def svn_dumpall(target_dir: pathlib.Path, *repo_dirs: pathlib.Path, name: str,
     log(f'file name template: {name}')
 
     cmd = ['svnadmin', 'dump']
-    if not no_deltas:
+    if deltas:
         cmd.append('--deltas')
     if not verbose:
         cmd.append('--quiet')
 
     filter_cmds = []
     suffix = pathlib.Path(name).suffix
-    if no_auto_compress:
-        if suffix in COMPRESS:
-            raise ValueError(f'{no_auto_compress=} but {name=} with compress {suffix=}')
-    elif (compress_cmd := COMPRESS.get(suffix)) is not None:
-        filter_cmds.append(compress_cmd)
+    if auto_compress:
+        if (compress_cmd := COMPRESS.get(suffix)) is not None:
+            filter_cmds.append(compress_cmd)
+    elif suffix in COMPRESS:
+        raise ValueError(f'{auto_compress=} but {name=} with compress {suffix=}')
 
     # CAVEAT: env cannot override PATH on Windows
     # see https://docs.python.org/3/library/subprocess.html#subprocess.Popen
@@ -206,8 +206,8 @@ def main(args: Sequence[str] | None = None) -> str | None:
         global log
         log = lambda *args, **kwargs: None
     return svn_dumpall(args.target_dir, *args.repo_dir, name=args.name,
-                       no_auto_compress=args.no_auto_compress,
-                       no_deltas=args.no_deltas,
+                       auto_compress=not args.no_auto_compress,
+                       deltas=not args.no_deltas,
                        chmod=args.chmod,
                        set_path=args.set_path,
                        verbose=args.verbose)
