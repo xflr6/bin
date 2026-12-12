@@ -289,14 +289,14 @@ options:
 ```
 
 
-### svn-dumpall.py
+### svn-dump-all.py
 
 ```shell
-$ svn-dumpall.py --help
-usage: svn-dumpall.py [-h] [--name TEMPLATE] [--no-auto-compress]
-                      [--no-deltas] [--chmod MODE] [--set-path LINE]
-                      [--detail] [--verbose] [--version]
-                      target_dir repo_dir [repo_dir ...]
+$ svn-dump-all.py --help
+usage: svn-dump-all.py [-h] [--name TEMPLATE] [--no-auto-compress]
+                       [--no-deltas] [--chmod MODE] [--set-path LINE]
+                       [--detail] [--verbose] [--version]
+                       target_dir repo_dir [repo_dir ...]
 
 Svnadmin dump Subversion repositories into target directory.
 

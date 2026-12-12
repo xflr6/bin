@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-svn_dumpall = importlib.import_module('svn-dumpall')
+svn_dump_all = importlib.import_module('svn-dump-all')
 
 
 @pytest.mark.usefixtures('mock_strftime')
@@ -32,10 +32,10 @@ def test_main(tmp_path, mocker, proc):
 
     path = '/bin'
 
-    assert svn_dumpall.main([str(tmp_path), str(repo_dir),
-                             '--name', '{name}-%Y%m%d-%H%M.svndump.gz',
-                             '--chmod', '600',
-                             '--set-path', path]) is None
+    assert svn_dump_all.main([str(tmp_path), str(repo_dir),
+                              '--name', '{name}-%Y%m%d-%H%M.svndump.gz',
+                              '--chmod', '600',
+                              '--set-path', path]) is None
 
     assert result.exists() and result.read_bytes() == b'\xde\xad\xbe\xef'
 
@@ -68,4 +68,4 @@ def test_no_auto_compress_raises_with_compress_suffix(tmp_path):
     repo_dir = tmp_path / 'repo'
     repo_dir.mkdir()
     with pytest.raises(ValueError, match=r"with compress suffix='\.gz'"):
-        svn_dumpall.main([str(tmp_path), str(repo_dir), '--no-auto-compress'])
+        svn_dump_all.main([str(tmp_path), str(repo_dir), '--no-auto-compress'])

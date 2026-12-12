@@ -101,12 +101,12 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def svn_dumpall(target_dir: pathlib.Path, *repo_dirs: pathlib.Path, name: str,
-                auto_compress: bool,
-                deltas: bool,
-                chmod: int,
-                set_path: str,
-                verbose: bool) -> str | None:
+def svn_dump_all(target_dir: pathlib.Path, *repo_dirs: pathlib.Path, name: str,
+                 auto_compress: bool,
+                 deltas: bool,
+                 chmod: int,
+                 set_path: str,
+                 verbose: bool) -> str | None:
     start = time.monotonic()
     print(f'svnadmin dump {len(repo_dirs)} repo(s) into: {target_dir}/')
     log(f'file name template: {name}')
@@ -205,12 +205,12 @@ def main(args: Sequence[str] | None = None) -> str | None:
     if not args.detail:
         global log
         log = lambda *args, **kwargs: None
-    return svn_dumpall(args.target_dir, *args.repo_dir, name=args.name,
-                       auto_compress=not args.no_auto_compress,
-                       deltas=not args.no_deltas,
-                       chmod=args.chmod,
-                       set_path=args.set_path,
-                       verbose=args.verbose)
+    return svn_dump_all(args.target_dir, *args.repo_dir, name=args.name,
+                        auto_compress=not args.no_auto_compress,
+                        deltas=not args.no_deltas,
+                        chmod=args.chmod,
+                        set_path=args.set_path,
+                        verbose=args.verbose)
 
 
 if __name__ == '__main__':  # pragma: no cover
