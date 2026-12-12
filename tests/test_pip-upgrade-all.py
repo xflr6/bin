@@ -49,7 +49,7 @@ def test_main(capsys, mocker, mock_run, mock_input, pip_list_out, input_answers,
     mock_run.side_effect = [list_proc, install_proc]
     mock_input.side_effect = input_answers
 
-    result = pip_upgrade_all.main()
+    result = pip_upgrade_all.main([])
     if (asked_packages and not upgraded_packages
         and len(input_answers) > len(asked_packages)):
         assert result == 'Upgrade aborted on request.'
