@@ -409,9 +409,9 @@ class Episode:
 
 
 def human_size(n_bytes: int, /) -> str:
-    for x in ('bytes', 'KiB', 'MiB', 'GiB', 'TiB'):
+    for unit in ('bytes', 'KiB', 'MiB', 'GiB', 'TiB'):
         if n_bytes < 1024:
-            return f'{n_bytes:.1f} {x}'
+            return f'{n_bytes:.1f} {unit}'
         else:
             n_bytes /= 1024
 
