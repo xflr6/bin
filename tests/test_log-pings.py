@@ -123,7 +123,7 @@ def test_main(capsys, mocker, ip_header, icmp_packet, host='127.0.0.1'):
                 '... SystemExit() exiting',
                 '... socket.close()']
 
-    for l, e in zip(lines, expected):
+    for l, e in zip(lines, expected, strict=True):
         pattern = re.escape(e).replace(r'\.\.\.', r'.*')
         assert re.fullmatch(pattern, l)
 
