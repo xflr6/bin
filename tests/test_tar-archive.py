@@ -1,4 +1,5 @@
 import importlib
+import subprocess
 
 import pytest
 
@@ -38,12 +39,13 @@ def test_main(tmp_path, mocker, proc):
                                    '--files-from', '-',
                                    '--null', '--verbatim-files-from',
                                    '--auto-compress'],
-                                  stdin=mocker.ANY,
+                                  stdin=subprocess.PIPE,
                                   cwd=s_dir,
                                   encoding='utf-8',
                                   env={'PATH': '/bin'})
 
     proc.assert_has_calls([mocker.call.__enter__(),
-                           mocker.call.communicate()])
+                           mocker.call.communicate(),
+                           mocker.call.__exit__(None, None, None)])
 
     chown.assert_called_once_with(d_path, user='nonuser', group='nongroup')
