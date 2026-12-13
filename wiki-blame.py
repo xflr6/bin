@@ -10,6 +10,7 @@ __copyright__ = 'Copyright (c) 2020 Sebastian Bank'
 
 import argparse
 from collections.abc import Mapping, Sequence
+import contextlib
 import functools
 import gzip
 import http.client
@@ -106,8 +107,11 @@ def parse_response(response: http.client.HTTPResponse, /, *,
     assert headers.get_content_charset() == encoding
     assert headers.get_content_disposition() == 'attachment'
     assert headers.get_filename('').endswith('.xml')
-    assert headers['Content-Encoding'] == 'gzip'
-    with gzip.open(response) as f:
+    content_encoding = headers['Content-Encoding']
+    assert content_encoding in ('gzip', None)
+    open_func = (gzip.open if content_encoding == 'gzip'
+                 else contextlib.nullcontext)
+    with open_func(response) as f:
         return etree.parse(f)
 
 
@@ -116,7 +120,7 @@ def elem_findtext(elem, /, *tags: str,
                   **kwargs) -> Mapping[str, str]:
     prefix = prefix + ':' if prefix is not None else ''
     values = (elem.findtext(prefix + t, **kwargs) for t in tags)
-    return dict(zip(tags, values))
+    return dict(zip(tags, values, strict=True))
 
 
 def main(args: Sequence[str] | None = None) -> str | None:
