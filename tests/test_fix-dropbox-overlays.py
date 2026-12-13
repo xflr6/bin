@@ -22,20 +22,17 @@ KEYS = ['   DropboxExt01', '   DropboxExt02', '   DropboxExt03',
 def winreg(mocker, name='winreg'):
     module = mocker.NonCallableMock(name=name,
                                     HKEY_LOCAL_MACHINE=mocker.sentinel.HKEY_LOCAL_MACHINE,
-                                    REG_SZ=mocker.sentinel.REG_SZ)
-
-    module.attach_mock(mocker.MagicMock(), 'ConnectRegistry')
-    module.attach_mock(mocker.MagicMock(), 'OpenKey')
-
-    module.attach_mock(mocker.Mock(return_value=(len(KEYS), None, None)),
-                       'QueryInfoKey')
-    module.attach_mock(mocker.Mock(side_effect=iter(KEYS)),
-                       'EnumKey')
-
-    module.attach_mock(mocker.Mock(), 'DeleteKey')
-    module.attach_mock(mocker.Mock(), 'QueryValue')
-    module.attach_mock(mocker.Mock(), 'CreateKey')
-    module.attach_mock(mocker.Mock(), 'SetValue')
+                                    REG_SZ=mocker.sentinel.REG_SZ,
+                                    ConnectRegistry=mocker.MagicMock(),
+                                    OpenKey=mocker.MagicMock(),
+                                    QueryInfoKey=mocker.Mock(),
+                                    EnumKey=mocker.Mock(),
+                                    DeleteKey=mocker.Mock(),
+                                    QueryValue=mocker.Mock(),
+                                    CreateKey=mocker.Mock(),
+                                    SetValue=mocker.Mock())
+    module.QueryInfoKey.return_value = (len(KEYS), None, None)
+    module.EnumKey.side_effect = iter(KEYS)
 
     sys.modules[name] = module
     yield module

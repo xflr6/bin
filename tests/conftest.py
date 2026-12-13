@@ -22,28 +22,26 @@ def mock_pwd_grp(monkeypatch, mocker):
 
 @pytest.fixture
 def mock_strftime(mocker):
-    from time import strftime as _strftime
+    from time import strftime as real_strftime
 
-    def strftime(format, t=TEST_NOW):
-        return _strftime(format, t)
+    def fake_strftime(format, t=TEST_NOW):
+        return real_strftime(format, t)
 
-    yield mocker.patch('time.strftime', autospec=True, side_effect=strftime)
+    yield mocker.patch('time.strftime', autospec=True, side_effect=fake_strftime)
 
 
 @pytest.fixture
 def proc(mocker, name='subprocess.Popen()'):
-    result = mocker.NonCallableMock(subprocess.Popen, name=name,
-                                    args=['nonarg'], pid=-1, returncode=0,
-                                    stdin=mocker.NonCallableMock(),
-                                    stdout=mocker.NonCallableMock(),
-                                    stderr=mocker.NonCallableMock(),
-                                    encoding=None, errors=None)
+    result = mocker.create_autospec(subprocess.Popen, instance=True,
+                                    name=name, pid=-1,
+                                    args=['nonarg'], returncode=0,
+                                    stdin=mocker.NonCallableMagicMock(),
+                                    stdout=mocker.NonCallableMagicMock(),
+                                    stderr=mocker.NonCallableMagicMock(),
+                                    encoding=None, errors=None,
+                                    **{'communicate.return_value': ('', '')})
     # enable support for the context manager protocol
-    result.attach_mock(mocker.Mock(return_value=result), '__enter__')
-    result.attach_mock(mocker.Mock(), '__exit__')
-
-    result.communicate.return_value = ('', '')
-
+    result.__enter__.return_value = result
     return result
 
 
@@ -61,13 +59,13 @@ def mock_run(mocker, completed_proc):
 
 @pytest.fixture
 def http_response(mocker, name='urllib.request.urlopen()'):
+    buf = io.BytesIO()
     result = mocker.create_autospec(http.client.HTTPResponse, instance=True,
                                     name=name,
-                                    headers=http.client.HTTPMessage())
-    buf = io.BytesIO()
-    result.configure_mock(**{'__enter__.return_value': result,
-                             'read.side_effect': buf.read,
-                             'write.side_effect': buf.write,
-                             'flush.side_effect': buf.flush,
-                             'seek.side_effect': buf.seek})
+                                    headers=http.client.HTTPMessage(),
+                                    **{'read.side_effect': buf.read,
+                                       'write.side_effect': buf.write,
+                                       'flush.side_effect': buf.flush,
+                                       'seek.side_effect': buf.seek})
+    result.__enter__.return_value = result
     return result
