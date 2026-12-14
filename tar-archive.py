@@ -46,15 +46,20 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     def template(s: str, /) -> str:
         try:
             result = time.strftime(s)
-        except ValueError:
+            result.format(name='')
+        except (ValueError, KeyError, IndexError):
             result = None
         if not result:
             raise argparse.ArgumentTypeError(f'invalid or empty template: {s}')
+        elif pathlib.Path(result).parent.parts:
+            raise argparse.ArgumentTypeError(f'template contains directory: {s}')
         return result
 
     parser.add_argument('--name', metavar='TEMPLATE', type=template,
-                        help='archive file name time.strftime() template',
-                        default='%Y%m%d-%H%M.tar.gz')
+                        help=('archive file name time.strftime() template'
+                              ' where {name} is expanded to the basename '
+                              ' of the given source_dir'),
+                        default='{name}-%Y%m%d-%H%M.tar.gz')
 
     def exclude_file(s: str, /) -> pathlib.Path | None:
         if not s:
@@ -136,7 +141,7 @@ def tar_archive(source_dir: pathlib.Path, dest_dir: pathlib.Path, *,
                 owner: str | None, group: str | None, chmod: int,
                 set_path: str, set_umask: int,
                 ask_for_deletion: bool) -> str | None:
-    dest_path = dest_dir / name
+    dest_path = dest_dir / name.format(name=source_dir.name)
     log(f'tar source: {source_dir}', f'tar destination: {dest_path}')
     if dest_path.exists():
         return f'error: result file {dest_path} already exists'

@@ -273,8 +273,9 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  --name TEMPLATE       image file name time.strftime() template (default:
-                        %Y%m%d-%H%M.sfs)
+  --name TEMPLATE       image file name time.strftime() template where {name}
+                        is expanded to the basename of the given source_dir
+                        (default: {name}-%Y%m%d-%H%M.sfs)
   --exclude-file PATH   file with lines of excluded dirs/files (default: None)
   --comp {gzip,lz4,lzo,xz,zstd}
                         override mksquashfs compression choice (default: None)
@@ -306,8 +307,9 @@ positional arguments:
 
 options:
   -h, --help          show this help message and exit
-  --name TEMPLATE     dump file name time.strftime() template (default:
-                      {name}.svndump.gz)
+  --name TEMPLATE     dump file name time.strftime() template where {name} is
+                      expanded to the basename of the given repo_dir, e.g.
+                      {name}-%Y%m%d-%H%M.svndump (default: {name}.svndump.gz)
   --no-auto-compress  never compress dump file(s) if --name ends with any of:
                       .bz2, .gz, .lz4, .lzo, .xz, .zst (default: False)
   --no-deltas         don't pass --deltas to svnadmin dump (default: False)
@@ -337,8 +339,9 @@ positional arguments:
 
 options:
   -h, --help           show this help message and exit
-  --name TEMPLATE      archive file name time.strftime() template (default:
-                       %Y%m%d-%H%M.tar.gz)
+  --name TEMPLATE      archive file name time.strftime() template where {name}
+                       is expanded to the basename of the given source_dir
+                       (default: {name}-%Y%m%d-%H%M.tar.gz)
   --exclude-file PATH  file with lines of excluded dirs/files (default: None)
   --no-auto-compress   don't pass --auto-compress to tar (default: False)
   --owner OWNER        archive file owner (default: None)
