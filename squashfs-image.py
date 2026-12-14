@@ -47,10 +47,12 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
             result = None
         if not result:
             raise argparse.ArgumentTypeError(f'invalid or empty template: {s}')
+        elif pathlib.Path(result).parent.parts:
+            raise argparse.ArgumentTypeError(f'template contains directory: {s}')
         return result
 
     parser.add_argument('--name', metavar='TEMPLATE', type=template,
-                        help='image file name time.strftime() format string template',
+                        help='image file name time.strftime() template',
                         default='%Y%m%d-%H%M.sfs')
 
     def present_file(s: str, /) -> pathlib.Path:
@@ -129,7 +131,8 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def squashfs_image(source_dir: pathlib.Path, dest_dir: pathlib.Path, *, name: str,
+def squashfs_image(source_dir: pathlib.Path, dest_dir: pathlib.Path, *,
+                   name: str,
                    exclude_file: pathlib.Path | None,
                    comp: str,
                    owner: str | None, group: str | None, chmod: int,
@@ -217,7 +220,8 @@ def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover
 
 def main(args: Sequence[str] | None = None) -> str | None:
     args = parse_args(args)
-    return squashfs_image(args.source_dir, args.dest_dir, name=args.name,
+    return squashfs_image(args.source_dir, args.dest_dir,
+                          name=args.name,
                           exclude_file=args.exclude_file,
                           comp=args.comp,
                           owner=args.owner,

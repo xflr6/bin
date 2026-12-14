@@ -50,7 +50,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
                         help='file to write log to additionally to stdout')
 
     parser.add_argument('--format', metavar='TMPL',
-                        help='log format string',
+                        help='message template',
                         default='%(asctime)s %(message)s')
 
     def datefmt(s: str, /) -> str:
@@ -61,7 +61,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
         return s
 
     parser.add_argument('--datefmt', metavar='TMPL', type=datefmt,
-                        help='log time.strftime() format string',
+                        help='message time.strftime() template',
                         default='%b %d %H:%M:%S')
 
     def user(s: str, /) -> Passwd | str | None:

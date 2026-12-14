@@ -50,16 +50,17 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     def template(s: str, /) -> str:
         try:
             result = time.strftime(s)
-        except ValueError:
+            result.format(name='')
+        except (ValueError, KeyError, IndexError):
             result = None
         if not result:
             raise argparse.ArgumentTypeError(f'invalid or empty template: {s}')
-        elif pathlib.Path(result).parent.name:
+        elif pathlib.Path(result).parent.parts:
             raise argparse.ArgumentTypeError(f'template contains directory: {s}')
         return result
 
     parser.add_argument('--name', metavar='TEMPLATE', type=template,
-                        help='dump file name time.strftime() format string template',
+                        help='dump file name time.strftime() template',
                         default='{name}.svndump.gz')
 
     parser.add_argument('--no-auto-compress', action='store_true',
@@ -101,7 +102,8 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def svn_dump_all(target_dir: pathlib.Path, *repo_dirs: pathlib.Path, name: str,
+def svn_dump_all(target_dir: pathlib.Path, *repo_dirs: pathlib.Path,
+                 name: str,
                  auto_compress: bool,
                  deltas: bool,
                  chmod: int,
@@ -205,7 +207,8 @@ def main(args: Sequence[str] | None = None) -> str | None:
     if not args.detail:
         global log
         log = lambda *args, **kwargs: None
-    return svn_dump_all(args.target_dir, *args.repo_dir, name=args.name,
+    return svn_dump_all(args.target_dir, *args.repo_dir,
+                        name=args.name,
                         auto_compress=not args.no_auto_compress,
                         deltas=not args.no_deltas,
                         chmod=args.chmod,

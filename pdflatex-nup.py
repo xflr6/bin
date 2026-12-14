@@ -58,12 +58,12 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
             value = None
         if not value:
             raise argparse.ArgumentTypeError(f'invalid or empty template: {s}')
-        elif pathlib.Path(value).parent.name:
+        elif pathlib.Path(value).parent.parts:
             raise argparse.ArgumentTypeError(f'template contains directory: {s}')
         return s
 
     parser.add_argument('--name', metavar='TMPL', type=template,
-                        help='template for nup PDF file',
+                        help='nup PDF file name template',
                         default='{stem}_2up.pdf')
 
     parser.add_argument('--paper', metavar='SIZE',
@@ -121,7 +121,8 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def pdflatex_nup(pdf_file: pathlib.Path, /, *, name: str,
+def pdflatex_nup(pdf_file: pathlib.Path, /, *,
+                 name: str,
                  paper: str,
                  nup_x: int, nup_y: int,
                  pages: str,
@@ -190,7 +191,8 @@ def render_template(nup_x: int, nup_y: int, *,
 
 def main(args: Sequence[str] | None = None) -> str | None:
     args = parse_args(args)
-    return pdflatex_nup(args.pdf_file, name=args.name,
+    return pdflatex_nup(args.pdf_file,
+                        name=args.name,
                         paper=args.paper,
                         nup_x=args.nup.x, nup_y=args.nup.y,
                         pages=args.pages,

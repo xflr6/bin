@@ -53,7 +53,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
         return result
 
     parser.add_argument('--name', metavar='TEMPLATE', type=template,
-                        help='archive file name time.strftime() format string template',
+                        help='archive file name time.strftime() template',
                         default='%Y%m%d-%H%M.tar.gz')
 
     def exclude_file(s: str, /) -> pathlib.Path | None:
@@ -129,7 +129,8 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def tar_archive(source_dir: pathlib.Path, dest_dir: pathlib.Path, *, name: str,
+def tar_archive(source_dir: pathlib.Path, dest_dir: pathlib.Path, *,
+                name: str,
                 exclude_file: pathlib.Path | None,
                 no_auto_compress: bool,
                 owner: str | None, group: str | None, chmod: int,
@@ -302,7 +303,8 @@ def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover
 
 def main(args: Sequence[str] | None = None) -> str | None:
     args = parse_args(args)
-    return tar_archive(args.source_dir, args.dest_dir, name=args.name,
+    return tar_archive(args.source_dir, args.dest_dir,
+                       name=args.name,
                        exclude_file=args.exclude_file,
                        no_auto_compress=args.no_auto_compress,
                        owner=args.owner,

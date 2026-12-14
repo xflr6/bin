@@ -143,8 +143,8 @@ options:
   --host IP        address to listen on (default: 0.0.0.0)
   --port SERVICE   UDP port number or name to listen on (default: discard)
   --file LOGFILE   file to write log to additionally to stdout (default: None)
-  --format TMPL    log format string (default: %(asctime)s %(message)s)
-  --datefmt TMPL   log time.strftime() format string (default: %b %d %H:%M:%S)
+  --format TMPL    message template (default: %(asctime)s %(message)s)
+  --datefmt TMPL   message time.strftime() template (default: %b %d %H:%M:%S)
   --setuid USER    user to setuid to after binding (default: nobody)
   --chroot DIR     directory to chroot into after binding (default: /tmp)
   --no-hardening   ignore --setuid and --chroot (default: False)
@@ -171,7 +171,7 @@ positional arguments:
 
 options:
   -h, --help        show this help message and exit
-  --name TMPL       template for nup PDF file (default: {stem}_2up.pdf)
+  --name TMPL       nup PDF file name template (default: {stem}_2up.pdf)
   --paper SIZE      output LaTeX paper size (default: a4)
   --nup XxY         nup option for \includepdfmerge (default: 2x1)
   --pages RANGE     pages option for \includepdfmerge (default: -)
@@ -273,8 +273,8 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  --name TEMPLATE       image file name time.strftime() format string template
-                        (default: %Y%m%d-%H%M.sfs)
+  --name TEMPLATE       image file name time.strftime() template (default:
+                        %Y%m%d-%H%M.sfs)
   --exclude-file PATH   file with lines of excluded dirs/files (default: None)
   --comp {gzip,lz4,lzo,xz,zstd}
                         override mksquashfs compression choice (default: None)
@@ -306,8 +306,8 @@ positional arguments:
 
 options:
   -h, --help          show this help message and exit
-  --name TEMPLATE     dump file name time.strftime() format string template
-                      (default: {name}.svndump.gz)
+  --name TEMPLATE     dump file name time.strftime() template (default:
+                      {name}.svndump.gz)
   --no-auto-compress  never compress dump file(s) if --name ends with any of:
                       .bz2, .gz, .lz4, .lzo, .xz, .zst (default: False)
   --no-deltas         don't pass --deltas to svnadmin dump (default: False)
@@ -337,8 +337,8 @@ positional arguments:
 
 options:
   -h, --help           show this help message and exit
-  --name TEMPLATE      archive file name time.strftime() format string
-                       template (default: %Y%m%d-%H%M.tar.gz)
+  --name TEMPLATE      archive file name time.strftime() template (default:
+                       %Y%m%d-%H%M.tar.gz)
   --exclude-file PATH  file with lines of excluded dirs/files (default: None)
   --no-auto-compress   don't pass --auto-compress to tar (default: False)
   --owner OWNER        archive file owner (default: None)
