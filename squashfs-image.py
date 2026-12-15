@@ -72,7 +72,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     parser.add_argument('--exclude-file', metavar='PATH', type=present_file,
                         help='file with lines of excluded dirs/files')
 
-    parser.add_argument('--comp', choices=('gzip', 'lz4', 'lzo', 'xz', 'zstd'),
+    parser.add_argument('--comp', choices=('gzip', 'lzma', 'lzo', 'lz4', 'xz', 'zstd'),
                         help='override mksquashfs compression choice')
 
     def user(s: str, /) -> str:

@@ -259,7 +259,7 @@ options:
 ```shell
 $ squashfs-image.py --help
 usage: squashfs-image.py [-h] [--name TEMPLATE] [--exclude-file PATH]
-                         [--comp {gzip,lz4,lzo,xz,zstd}] [--owner OWNER]
+                         [--comp {gzip,lzma,lzo,lz4,xz,zstd}] [--owner OWNER]
                          [--group GROUP] [--chmod MODE] [--set-path LINE]
                          [--set-umask MASK] [--quiet] [--ask-for-deletion]
                          [--version]
@@ -277,7 +277,7 @@ options:
                         is expanded to the basename of the given source_dir
                         (default: {name}-%Y-%m-%d-%H%M.sfs)
   --exclude-file PATH   file with lines of excluded dirs/files (default: None)
-  --comp {gzip,lz4,lzo,xz,zstd}
+  --comp {gzip,lzma,lzo,lz4,xz,zstd}
                         override mksquashfs compression choice (default: None)
   --owner OWNER         image file owner (default: None)
   --group GROUP         image file group (default: None)
