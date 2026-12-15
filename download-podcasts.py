@@ -203,7 +203,7 @@ class Subscriptions:
 
         for name, section in config_items:
             kwargs = self._podcast_kwargs(name, section)
-            yield Podcast.from_url(**kwargs) if not raw else kwargs
+            yield Podcast.from_url(kwargs.pop('url'), **kwargs) if not raw else kwargs
 
     __iter__ = podcasts
 
