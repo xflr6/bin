@@ -275,7 +275,7 @@ options:
   -h, --help            show this help message and exit
   --name TEMPLATE       image file name time.strftime() template where {name}
                         is expanded to the basename of the given source_dir
-                        (default: {name}-%Y-%m-%d-%H%M.sfs)
+                        (default: {name}-%Y-%m-%d-%H%M.sqfs)
   --exclude-file PATH   file with lines of excluded dirs/files (default: None)
   --comp {gzip,lzma,lzo,lz4,xz,zstd}
                         override mksquashfs compression choice (default: None)
