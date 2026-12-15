@@ -14,7 +14,7 @@ def test_main(tmp_path, mocker, proc):
     repo_dir = tmp_path / 'repo'
     repo_dir.mkdir()
 
-    result = tmp_path / 'repo-19700101-0000.svndump.gz'
+    result = tmp_path / 'repo-1970-01-01-0000.svndump.gz'
     assert not result.exists()
 
     outfd = None
@@ -33,7 +33,7 @@ def test_main(tmp_path, mocker, proc):
     path = '/bin'
 
     assert svn_dump_all.main([str(tmp_path), str(repo_dir),
-                              '--name', '{name}-%Y%m%d-%H%M.svndump.gz',
+                              '--name', '{name}-%Y-%m-%d-%H%M.svndump.gz',
                               '--chmod', '600',
                               '--set-path', path]) is None
 

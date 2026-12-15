@@ -11,7 +11,7 @@ def test_main(tmp_path, mocker, proc):
     s_dir = tmp_path / 'source'
     s_dir.mkdir()
 
-    d_path = tmp_path / 'source-19700101-0000.tar.gz'
+    d_path = tmp_path / 'source-1970-01-01-0000.tar.gz'
 
     e_path = tmp_path / 'mock.excludes'
     e_path.write_bytes(b'\n')
@@ -25,7 +25,7 @@ def test_main(tmp_path, mocker, proc):
     chown = mocker.patch('shutil.chown', autospec=True)
 
     assert tar_archive.main([str(s_dir), str(d_path.parent),
-                             '--name', '{name}-%Y%m%d-%H%M.tar.gz',
+                             '--name', '{name}-%Y-%m-%d-%H%M.tar.gz',
                              '--exclude-file', str(e_path),
                              '--owner', 'nonuser',
                              '--group', 'nongroup',

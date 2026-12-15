@@ -63,7 +63,8 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
                         help=('dump file name time.strftime() template'
                               ' where {name} is expanded to the basename '
                               ' of the given repo_dir, e.g.'
-                              ' {name}-%%Y%%m%%d-%%H%%M.svndump'),
+                              ' {name}-%%Y-%%m-%%d-%%H%%M.svndump.gz or'
+                              ' or {name}.svndump'),
                         default='{name}.svndump.gz')
 
     parser.add_argument('--no-auto-compress', action='store_true',

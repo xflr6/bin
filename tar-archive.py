@@ -59,7 +59,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
                         help=('archive file name time.strftime() template'
                               ' where {name} is expanded to the basename '
                               ' of the given source_dir'),
-                        default='{name}-%Y%m%d-%H%M.tar.gz')
+                        default='{name}-%Y-%m-%d-%H%M.tar.gz')
 
     def exclude_file(s: str, /) -> pathlib.Path | None:
         if not s:

@@ -10,7 +10,7 @@ def test_main(tmp_path, mocker, completed_proc):
     s_dir = tmp_path / 'source'
     s_dir.mkdir()
 
-    d_path = tmp_path / 'source-19700101-0000.sfs'
+    d_path = tmp_path / 'source-1970-01-01-0000.sfs'
 
     e_path = tmp_path / 'mock.excludes'
     e_path.write_bytes(b'\n')
@@ -24,7 +24,7 @@ def test_main(tmp_path, mocker, completed_proc):
     chown = mocker.patch('shutil.chown', autospec=True)
 
     assert squashfs_image.main([str(s_dir), str(d_path.parent),
-                                '--name', '{name}-%Y%m%d-%H%M.sfs',
+                                '--name', '{name}-%Y-%m-%d-%H%M.sfs',
                                 '--exclude-file', str(e_path),
                                 '--comp', 'gzip',
                                 '--owner', 'nonuser',

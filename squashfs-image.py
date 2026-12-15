@@ -56,7 +56,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
                         help=('image file name time.strftime() template'
                               ' where {name} is expanded to the basename '
                               ' of the given source_dir'),
-                        default='{name}-%Y%m%d-%H%M.sfs')
+                        default='{name}-%Y-%m-%d-%H%M.sfs')
 
     def present_file(s: str, /) -> pathlib.Path:
         if not s:
