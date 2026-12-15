@@ -23,7 +23,7 @@ def test_main(tmp_path, mocker, completed_proc):
     run = mocker.patch('subprocess.run', autospec=True, side_effect=run)
     chown = mocker.patch('shutil.chown', autospec=True)
 
-    assert squashfs_image.main([str(s_dir), str(d_path.parent),
+    assert squashfs_image.main([str(d_path.parent), str(s_dir),
                                 '--name', '{name}-%Y-%m-%d-%H%M.sqfs',
                                 '--exclude-file', str(e_path),
                                 '--comp', 'gzip',

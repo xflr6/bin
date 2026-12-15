@@ -30,7 +30,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
             raise argparse.ArgumentTypeError(f'not a present directory: {s}')
         return result
 
-    parser.add_argument('target_dir', type=directory,
+    parser.add_argument('dest_dir', type=directory,
                         help='output directory for writing/updating bare Git clones')
 
     parser.add_argument('repo_url', nargs='+', help='input Git repository URL')
@@ -45,9 +45,9 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def git_pull_repos(target_dir: pathlib.Path, *repo_urls: str,
+def git_pull_repos(dest_dir: pathlib.Path, *repo_urls: str,
                    reset: bool) -> str | None:
-    print(f'pull {len(repo_urls)} repo(s) into: {target_dir}/')
+    print(f'pull {len(repo_urls)} repo(s) into: {dest_dir}/')
 
     n_reset = n_cloned = n_updated = 0
     for url in sorted(repo_urls):
@@ -55,8 +55,8 @@ def git_pull_repos(target_dir: pathlib.Path, *repo_urls: str,
         log(f'source: {url}')
 
         url = parse_url(url)
-        g_dir = target_dir / url['dir']
-        log(f'target: {g_dir}/', end='')
+        g_dir = dest_dir / url['dir']
+        log(f'destination: {g_dir}/', end='')
 
         if reset and g_dir.exists():
             if not g_dir.is_dir():
@@ -72,7 +72,7 @@ def git_pull_repos(target_dir: pathlib.Path, *repo_urls: str,
         if not g_dir.exists():
             log()
             cmd = ['git', 'clone', '--mirror', url['url']]
-            cwd = target_dir
+            cwd = dest_dir
             n_cloned += 1
         else:
             log(f' (inode={g_dir.stat().st_ino})')
@@ -113,7 +113,7 @@ def main(args: Sequence[str] | None = None) -> str | None:
     if args.quiet:
         global log
         log = lambda *args, **kwargs: None
-    return git_pull_repos(args.target_dir, *args.repo_url, reset=args.reset)
+    return git_pull_repos(args.dest_dir, *args.repo_url, reset=args.reset)
 
 
 if __name__ == '__main__':  # pragma: no cover

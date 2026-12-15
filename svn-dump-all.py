@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Svnadmin dump Subversion repositories into target directory."""
+"""Svnadmin dump Subversion repositories into destination directory."""
 
 __title__ = 'svn-dumpall.py'
 __version__ = '0.1.dev0'
@@ -41,7 +41,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
             raise argparse.ArgumentTypeError(f'not a present directory: {s}')
         return result
 
-    parser.add_argument('target_dir', type=directory,
+    parser.add_argument('dest_dir', type=directory,
                         help='output directory for writing SVN dump file(s)')
 
     parser.add_argument('repo_dir', nargs='+', type=directory,
@@ -106,7 +106,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def svn_dump_all(target_dir: pathlib.Path, *repo_dirs: pathlib.Path,
+def svn_dump_all(dest_dir: pathlib.Path, *repo_dirs: pathlib.Path,
                  name: str,
                  auto_compress: bool,
                  deltas: bool,
@@ -114,7 +114,7 @@ def svn_dump_all(target_dir: pathlib.Path, *repo_dirs: pathlib.Path,
                  set_path: str,
                  verbose: bool) -> str | None:
     start = time.monotonic()
-    print(f'svnadmin dump {len(repo_dirs)} repo(s) into: {target_dir}/')
+    print(f'svnadmin dump {len(repo_dirs)} repo(s) into: {dest_dir}/')
     log(f'file name template: {name}')
 
     cmd = ['svnadmin', 'dump']
@@ -144,8 +144,8 @@ def svn_dump_all(target_dir: pathlib.Path, *repo_dirs: pathlib.Path,
         if not d.is_dir():
             return 'error: repo is not a directory'
 
-        dest_path = target_dir / name.format(name=d.name)
-        log('', f'source: {d}/', f'target: {dest_path}')
+        dest_path = dest_dir / name.format(name=d.name)
+        log('', f'source: {d}/', f'destination: {dest_path}')
 
         found_size = dest_path.stat().st_size if dest_path.exists() else None
         if found_size is not None:
@@ -211,7 +211,7 @@ def main(args: Sequence[str] | None = None) -> str | None:
     if not args.detail:
         global log
         log = lambda *args, **kwargs: None
-    return svn_dump_all(args.target_dir, *args.repo_dir,
+    return svn_dump_all(args.dest_dir, *args.repo_dir,
                         name=args.name,
                         auto_compress=not args.no_auto_compress,
                         deltas=not args.no_deltas,

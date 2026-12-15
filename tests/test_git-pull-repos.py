@@ -5,12 +5,12 @@ import pytest
 git_pull_repos = importlib.import_module('git-pull-repos')
 
 
-def test_parse_args_raises_with_nonexisting_target_dir():
-    target_dir = 'nonexisting'
+def test_parse_args_raises_with_nonexisting_destination_dir():
+    dest_dir = 'nonexisting'
     with pytest.raises(SystemExit, match=r'^2$') as e:
-        git_pull_repos.parse_args(['--target_dir', target_dir])
+        git_pull_repos.parse_args(['--dest_dir', dest_dir])
     (_, loc, _) = e.getrepr().chain[0]
-    assert loc.message.endswith(f'not a present directory: {target_dir}')
+    assert loc.message.endswith(f'not a present directory: {dest_dir}')
 
 
 @pytest.mark.parametrize('s, expected', [

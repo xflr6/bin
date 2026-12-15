@@ -34,11 +34,11 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
             raise argparse.ArgumentTypeError(f'not a present directory: {s}')
         return result
 
-    parser.add_argument('source_dir', type=directory,
-                        help='input root directory to image')
-
     parser.add_argument('dest_dir', type=directory,
                         help='output directory for writing the SquashFS image file')
+
+    parser.add_argument('source_dir', type=directory,
+                        help='input root directory to image')
 
     def template(s: str, /) -> str:
         try:
@@ -134,7 +134,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def squashfs_image(source_dir: pathlib.Path, dest_dir: pathlib.Path, *,
+def squashfs_image(dest_dir: pathlib.Path, source_dir: pathlib.Path, *,
                    name: str,
                    exclude_file: pathlib.Path | None,
                    comp: str,
@@ -223,7 +223,7 @@ def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover
 
 def main(args: Sequence[str] | None = None) -> str | None:
     args = parse_args(args)
-    return squashfs_image(args.source_dir, args.dest_dir,
+    return squashfs_image(args.dest_dir, args.source_dir,
                           name=args.name,
                           exclude_file=args.exclude_file,
                           comp=args.comp,

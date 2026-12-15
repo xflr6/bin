@@ -61,12 +61,12 @@ options:
 ```shell
 $ git-pull-gists.py --help
 usage: git-pull-gists.py [-h] [--reset] [--detail] [--version]
-                         target_dir gh_username [gh_username ...]
+                         dest_dir gh_username [gh_username ...]
 
 Git clone --mirror or git remote update all public Gists of GitHub user(s).
 
 positional arguments:
-  target_dir   output directory for writing/updating bare Git clones
+  dest_dir     output directory for writing/updating bare Git clones
   gh_username  name of the GitHub user account
 
 options:
@@ -82,12 +82,12 @@ options:
 ```shell
 $ git-pull-repos.py --help
 usage: git-pull-repos.py [-h] [--reset] [--detail] [--version]
-                         target_dir repo_url [repo_url ...]
+                         dest_dir repo_url [repo_url ...]
 
 Git clone --mirror or git remote update remote Git repositories.
 
 positional arguments:
-  target_dir  output directory for writing/updating bare Git clones
+  dest_dir    output directory for writing/updating bare Git clones
   repo_url    input Git repository URL
 
 options:
@@ -263,13 +263,13 @@ usage: squashfs-image.py [-h] [--name TEMPLATE] [--exclude-file PATH]
                          [--group GROUP] [--chmod MODE] [--set-path LINE]
                          [--set-umask MASK] [--quiet] [--ask-for-deletion]
                          [--version]
-                         source_dir dest_dir
+                         dest_dir source_dir
 
 Create SquashFS image from given directory, optionally ask for its deletion.
 
 positional arguments:
-  source_dir            input root directory to image
   dest_dir              output directory for writing the SquashFS image file
+  source_dir            input root directory to image
 
 options:
   -h, --help            show this help message and exit
@@ -297,12 +297,12 @@ $ svn-dump-all.py --help
 usage: svn-dump-all.py [-h] [--name TEMPLATE] [--no-auto-compress]
                        [--no-deltas] [--chmod MODE] [--set-path LINE]
                        [--detail] [--verbose] [--version]
-                       target_dir repo_dir [repo_dir ...]
+                       dest_dir repo_dir [repo_dir ...]
 
-Svnadmin dump Subversion repositories into target directory.
+Svnadmin dump Subversion repositories into destination directory.
 
 positional arguments:
-  target_dir          output directory for writing SVN dump file(s)
+  dest_dir            output directory for writing SVN dump file(s)
   repo_dir            input SVN repository directory
 
 options:
@@ -330,13 +330,13 @@ usage: tar-archive.py [-h] [--name TEMPLATE] [--exclude-file PATH]
                       [--no-auto-compress] [--owner OWNER] [--group GROUP]
                       [--chmod MODE] [--set-path LINE] [--set-umask MASK]
                       [--ask-for-deletion] [--version]
-                      source_dir dest_dir
+                      dest_dir source_dir
 
 Create tar archive from given directory, optionally ask for its deletion.
 
 positional arguments:
-  source_dir           input root directory to archive
   dest_dir             output directory for writing the tar archive file
+  source_dir           input root directory to archive
 
 options:
   -h, --help           show this help message and exit

@@ -396,16 +396,16 @@ class Episode:
         return self.podcast.directory / self.filename
 
     def download(self) -> pathlib.Path:
-        target = self.path
+        destination = self.path
 
         print('    downloading...  0%', end='')
         start = time.monotonic()
-        urlretrieve(self.url, target)
+        urlretrieve(self.url, destination)
         stop = time.monotonic()
-        speed = target.stat().st_size / (stop - start)
+        speed = destination.stat().st_size / (stop - start)
         print(f', done. ({human_size(speed)}/sec)')
 
-        return target
+        return destination
 
 
 def human_size(n_bytes: int, /) -> str:

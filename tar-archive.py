@@ -37,11 +37,11 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
             raise argparse.ArgumentTypeError(f'not a present directory: {s}')
         return result
 
-    parser.add_argument('source_dir', type=directory,
-                        help='input root directory to archive')
-
     parser.add_argument('dest_dir', type=directory,
                         help='output directory for writing the tar archive file')
+
+    parser.add_argument('source_dir', type=directory,
+                        help='input root directory to archive')
 
     def template(s: str, /) -> str:
         try:
@@ -134,7 +134,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     return parser.parse_args(args)
 
 
-def tar_archive(source_dir: pathlib.Path, dest_dir: pathlib.Path, *,
+def tar_archive(dest_dir: pathlib.Path, source_dir: pathlib.Path, *,
                 name: str,
                 exclude_file: pathlib.Path | None,
                 no_auto_compress: bool,
@@ -308,7 +308,7 @@ def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover
 
 def main(args: Sequence[str] | None = None) -> str | None:
     args = parse_args(args)
-    return tar_archive(args.source_dir, args.dest_dir,
+    return tar_archive(args.dest_dir, args.source_dir,
                        name=args.name,
                        exclude_file=args.exclude_file,
                        no_auto_compress=args.no_auto_compress,

@@ -24,7 +24,7 @@ def test_main(tmp_path, mocker, proc):
     Popen = mocker.patch('subprocess.Popen', autospec=True, side_effect=Popen)
     chown = mocker.patch('shutil.chown', autospec=True)
 
-    assert tar_archive.main([str(s_dir), str(d_path.parent),
+    assert tar_archive.main([str(d_path.parent), str(s_dir),
                              '--name', '{name}-%Y-%m-%d-%H%M.tar.gz',
                              '--exclude-file', str(e_path),
                              '--owner', 'nonuser',
