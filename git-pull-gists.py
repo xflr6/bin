@@ -99,7 +99,7 @@ def git_pull_gists(dest_dir: pathlib.Path, gh_username: str, *,
             cmd = ['git', 'remote', 'update']
             cwd = g_dir
 
-        print(f'subprocess.run({cmd}, cwd={cwd})')
+        print(f'subprocess.run({cmd}, cwd={cwd.as_posix()!r})')
         log(f'{"[ start git ]":-^80}')
         try:
             proc = subprocess.run(cmd, check=True, cwd=cwd)
@@ -141,7 +141,8 @@ def itergists(*, username: str) -> Iterator[JSONMapping]:
         with urllib.request.urlopen(url) as u:
             assert u.headers.get_content_type() == 'application/json'
             assert u.headers.get_content_charset() == 'utf-8'
-            yield from json.load(u)
+            gists = json.load(u)
+        yield from gists
         link_headers = v.split(', ') if (v := u.headers['Link']) else []
         links = {ma['rel']: ma['url'] for ma in map(LINK_PATTERN.fullmatch,
                                                     link_headers)}
