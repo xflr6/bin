@@ -18,7 +18,7 @@ def test_parse_args_raises_with_nonexisting_destination_dir():
      {'dir': 'spam.git', 'url': 'git@github.com:user/spam.git'}),
 ])
 def test_parse_url(s, expected):
-    assert git_pull_repos.parse_url(s) == expected
+    assert git_pull_repos.parse_url(s).groupdict() == expected
 
 
 def test_main(tmp_path, mocker, mock_run):

@@ -9,7 +9,7 @@ __license__ = 'MIT, see LICENSE.txt'
 __copyright__ = 'Copyright (c) 2020 Sebastian Bank'
 
 import argparse
-from collections.abc import Sequence
+from collections.abc import Iterator, Mapping, Sequence
 import functools
 import json
 import pathlib
@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+from typing import TypeAlias, Union
 import urllib.request
 import warnings
 
@@ -118,7 +119,13 @@ def git_pull_gists(dest_dir: pathlib.Path, gh_username: str, *,
 log = functools.partial(print, file=sys.stderr, sep='\n')
 
 
-def itergists(*, username: str):
+JSONValue: TypeAlias = Union['JSONMapping', 'JSONSequence', 'JSONScalar']
+JSONMapping: TypeAlias = Mapping[str, JSONValue]
+JSONSequence: TypeAlias = Sequence[JSONValue]
+JSONScalar: TypeAlias = str | int | float | bool | None
+
+
+def itergists(*, username: str) -> Iterator[JSONMapping]:
     url = GISTS.format(username=username)
     while url is not None:
         log(f'urllib.request.urlopen({url})')
@@ -132,8 +139,8 @@ def itergists(*, username: str):
         url = links.get('rel="next"')
 
 
-def parse_url(s: str, /) -> dict[str, str]:
-    return re.search(r'(?P<url>.*/(?P<dir>[^/]+))$', s).groupdict()
+def parse_url(s: str, /) -> re.Match[str]:
+    return re.search(r'(?P<url>.*/(?P<dir>[^/]+))$', s)
 
 
 def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover

@@ -93,12 +93,12 @@ def git_pull_repos(dest_dir: pathlib.Path, *repo_urls: str,
 log = functools.partial(print, file=sys.stderr, sep='\n')
 
 
-def parse_url(s: str, /) -> dict[str, str]:
+def parse_url(s: str, /) -> re.Match[str]:
     if s.startswith('github.com:'):
         s = f'git@{s}'
     if not s.endswith('.git'):
         s = f'{s}.git'
-    return re.search(r'(?P<url>.*/(?P<dir>[^/]+))$', s).groupdict()
+    return re.search(r'(?P<url>.*/(?P<dir>[^/]+))$', s)
 
 
 def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover
