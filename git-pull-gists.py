@@ -46,6 +46,9 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     parser.add_argument('gh_username', nargs='+',
                         help='name of the GitHub user account')
 
+    parser.add_argument('--skip', nargs='+', metavar='ID',
+                        help='Gist(s) to exclude from clone/update')
+
     parser.add_argument('--reset', action='store_true',
                         help='delete present Git clones first')
 
@@ -57,11 +60,13 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
 
 
 def git_pull_gists(dest_dir: pathlib.Path, gh_username: str, *,
+                   skip: Sequence[str] | None,
                    reset: bool) -> str | None:
     print(f'pull all public gist repos of {gh_username}'
           f' into: {dest_dir}/')
 
-    gists = list(itergists(username=gh_username))
+    skip = set(skip if skip is not None else [])
+    gists = [g for g in itergists(username=gh_username) if g['id'] not in skip]
     print(f'pull {len(gists)} repo(s) into: {dest_dir}/')
 
     n_reset = n_cloned = n_updated = n_failed = 0
@@ -161,10 +166,12 @@ def main(args: Sequence[str] | None = None) -> str | None:
     if args.quiet:
         global log
         log = lambda *args, **kwargs: None
+    pull_gists = functools.partial(git_pull_gists, args.dest_dir,
+                                   skip=args.skip,
+                                   reset=args.reset)
     for gh_username in args.gh_username:
-        result = git_pull_gists(args.dest_dir, gh_username, reset=args.reset)
-        if result is not None:
-            return result
+        if (error_message := pull_gists(gh_username)) is not None:
+            return error_message
     return None
 
 

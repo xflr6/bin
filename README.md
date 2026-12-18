@@ -60,20 +60,22 @@ options:
 
 ```shell
 $ git-pull-gists.py --help
-usage: git-pull-gists.py [-h] [--reset] [--detail] [--version]
+usage: git-pull-gists.py [-h] [--skip ID [ID ...]] [--reset] [--detail]
+                         [--version]
                          dest_dir gh_username [gh_username ...]
 
 Git clone --mirror or git remote update all public Gists of GitHub user(s).
 
 positional arguments:
-  dest_dir     output directory for writing/updating bare Git clones
-  gh_username  name of the GitHub user account
+  dest_dir            output directory for writing/updating bare Git clones
+  gh_username         name of the GitHub user account
 
 options:
-  -h, --help   show this help message and exit
-  --reset      delete present Git clones first
-  --detail     show detailed info for each clone/update
-  --version    show program's version number and exit
+  -h, --help          show this help message and exit
+  --skip ID [ID ...]  Gist(s) to exclude from clone/update
+  --reset             delete present Git clones first
+  --detail            show detailed info for each clone/update
+  --version           show program's version number and exit
 ```
 
 
