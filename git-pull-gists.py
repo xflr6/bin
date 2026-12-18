@@ -13,11 +13,11 @@ from collections.abc import Iterator, Mapping, Sequence
 import functools
 import json
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
 from typing import TypeAlias, Union
+import urllib.parse
 import urllib.request
 import warnings
 
@@ -66,8 +66,8 @@ def git_pull_gists(dest_dir: pathlib.Path, gh_username: str, *,
         url = g['git_push_url']
         log(f'source: {url}')
 
-        url = parse_url(url)
-        g_dir = dest_dir / url['dir']
+        url_path = pathlib.Path(urllib.parse.urlsplit(url).path)
+        g_dir = dest_dir / url_path.name
         log(f'destination: {g_dir}/', end='')
 
         if reset and g_dir.exists():
@@ -83,7 +83,7 @@ def git_pull_gists(dest_dir: pathlib.Path, gh_username: str, *,
 
         if (clone := not g_dir.exists()):
             log()
-            cmd = ['git', 'clone', '--mirror', url['url']]
+            cmd = ['git', 'clone', '--mirror', url]
             cwd = dest_dir
         else:
             log(f' (inode={g_dir.stat().st_ino})')
@@ -137,10 +137,6 @@ def itergists(*, username: str) -> Iterator[JSONMapping]:
         links = [l.partition('; ') for l in links]
         links = {r: u.partition('<')[2].partition('>')[0] for u, _, r in links}
         url = links.get('rel="next"')
-
-
-def parse_url(s: str, /) -> re.Match[str]:
-    return re.search(r'(?P<url>.*/(?P<dir>[^/]+))$', s)
 
 
 def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover
