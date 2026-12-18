@@ -13,6 +13,7 @@ from collections.abc import Iterator, Mapping, Sequence
 import functools
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,9 @@ import urllib.request
 import warnings
 
 GISTS = 'https://api.github.com/users/{username}/gists'
+
+LINK_PATTERN = re.compile(r'<(?P<url>[^>\s]+)>; rel="(?P<rel>\w+)"',
+                          flags=re.ASCII)
 
 
 def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
@@ -126,17 +130,16 @@ JSONScalar: TypeAlias = str | int | float | bool | None
 
 
 def itergists(*, username: str) -> Iterator[JSONMapping]:
-    url = GISTS.format(username=username)
-    while url is not None:
+    links = {'next': GISTS.format(username=username)}
+    while (url := links.get('next')) is not None:
         log(f'urllib.request.urlopen({url})')
         with urllib.request.urlopen(url) as u:
             assert u.headers.get_content_type() == 'application/json'
             assert u.headers.get_content_charset() == 'utf-8'
             yield from json.load(u)
-        links = u.headers.get('Link', '').split(', ')
-        links = [l.partition('; ') for l in links]
-        links = {r: u.partition('<')[2].partition('>')[0] for u, _, r in links}
-        url = links.get('rel="next"')
+        link_headers = v.split(', ') if (v := u.headers['Link']) else []
+        links = {ma['rel']: ma['url'] for ma in map(LINK_PATTERN.fullmatch,
+                                                    link_headers)}
 
 
 def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover
