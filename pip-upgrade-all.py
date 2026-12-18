@@ -36,8 +36,8 @@ from packaging.version import Version
 def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.partition('\n')[0])
 
-    parser.add_argument('--exclude', nargs='+', metavar='PKG',
-                        help='package name(s) to exclude from upgrade.')
+    parser.add_argument('--skip', nargs='+', metavar='PKG',
+                        help='package name(s) to exclude from upgrade')
 
     parser.add_argument('--assume-yes', choices=[Update.PATCH.name, Update.MINOR.name],
                         help='skip asking for individual confirmation for package'
@@ -56,14 +56,12 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
 
 
 def pip_upgrade_all(*,
-                    exclude: Sequence[str] | None,
+                    skip: Sequence[str] | None,
                     assume_yes: Update | None,
                     suggest_yes: Update | None) -> str | None:
     print('Fetch pip list --outdated packages eligible for pip install --upgrade...')
-    candidates = outdated_packages()
-    if exclude:
-        exclude = set(exclude)
-        candidates = (p for p in candidates if p.name not in exclude)
+    skip = set(skip if skip is not None else [])
+    candidates = (p for p in outdated_packages() if p.name not in skip)
     kwargs = {'assume_yes': assume_yes, 'suggest_yes': suggest_yes}
     packages = [p for p in candidates if p.ask_for_confirmation(**kwargs)]
     if not packages:
@@ -193,7 +191,7 @@ def user_confirmed(message: str, /, *, default: bool | None = None) -> bool:
 def main(args: Sequence[str] | None = None) -> str | None:
     args = parse_args(args)
     try:
-        return pip_upgrade_all(exclude=args.exclude,
+        return pip_upgrade_all(skip=args.skip,
                                assume_yes=args.assume_yes,
                                suggest_yes=args.suggest_yes,)
     except KeyboardInterrupt:

@@ -47,7 +47,7 @@ def parse_args(args: Sequence[str] | None, /) -> argparse.Namespace:
                         help='name of the GitHub user account')
 
     parser.add_argument('--skip', nargs='+', metavar='ID',
-                        help='Gist(s) to exclude from clone/update')
+                        help='Gist id(s) to exclude from clone/update')
 
     parser.add_argument('--reset', action='store_true',
                         help='delete present Git clones first')

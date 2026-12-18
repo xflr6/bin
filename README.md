@@ -72,7 +72,7 @@ positional arguments:
 
 options:
   -h, --help          show this help message and exit
-  --skip ID [ID ...]  Gist(s) to exclude from clone/update
+  --skip ID [ID ...]  Gist id(s) to exclude from clone/update
   --reset             delete present Git clones first
   --detail            show detailed info for each clone/update
   --version           show program's version number and exit
@@ -190,7 +190,7 @@ options:
 
 ```shell
 $ pip-upgrade-all.py --help
-usage: pip-upgrade-all.py [-h] [--exclude PKG [PKG ...]]
+usage: pip-upgrade-all.py [-h] [--skip PKG [PKG ...]]
                           [--assume-yes {PATCH,MINOR}]
                           [--suggest-yes {MINOR,MAJOR}] [--version]
 
@@ -198,8 +198,7 @@ Run pip list --outdated, ask for confirmation, and run pip install --upgrade.
 
 options:
   -h, --help            show this help message and exit
-  --exclude PKG [PKG ...]
-                        package name(s) to exclude from upgrade.
+  --skip PKG [PKG ...]  package name(s) to exclude from upgrade
   --assume-yes {PATCH,MINOR}
                         skip asking for individual confirmation for package
                         upgrades of this level and below (default: always ask)
