@@ -12,7 +12,6 @@ import argparse
 from collections.abc import Sequence
 import functools
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
@@ -54,8 +53,10 @@ def git_pull_repos(dest_dir: pathlib.Path, *repo_urls: str,
         print()
         log(f'source: {url}')
 
-        url = parse_url(url)
-        g_dir = dest_dir / url['dir']
+        url = normalize_repo_url(url)
+        (rest, sep, name) = parts = url.rpartition('/')
+        assert all(parts)
+        g_dir = dest_dir / name
         log(f'destination: {g_dir}/', end='')
 
         if reset and g_dir.exists():
@@ -71,7 +72,7 @@ def git_pull_repos(dest_dir: pathlib.Path, *repo_urls: str,
 
         if not g_dir.exists():
             log()
-            cmd = ['git', 'clone', '--mirror', url['url']]
+            cmd = ['git', 'clone', '--mirror', url]
             cwd = dest_dir
             n_cloned += 1
         else:
@@ -93,12 +94,12 @@ def git_pull_repos(dest_dir: pathlib.Path, *repo_urls: str,
 log = functools.partial(print, file=sys.stderr, sep='\n')
 
 
-def parse_url(s: str, /) -> re.Match[str]:
+def normalize_repo_url(s: str, /) -> str:
     if s.startswith('github.com:'):
         s = f'git@{s}'
     if not s.endswith('.git'):
         s = f'{s}.git'
-    return re.search(r'(?P<url>.*/(?P<dir>[^/]+))$', s)
+    return s
 
 
 def prompt_for_deletion(path: pathlib.Path, /) -> bool:  # pragma: no cover
