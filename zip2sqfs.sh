@@ -1,5 +1,6 @@
 #!/bin/sh
-# convert .zip file(s) info .sfs image(s)
+# convert .zip file(s) info .sqfs image(s)
+# see also https://manpages.debian.org/bookworm/squashfs-tools/sqfstar.1.en.html
 
 set -e
 
@@ -11,8 +12,8 @@ for zip_path in "$@"; do
     zip_file=${zip_path##*/}
     zip_name=${zip_file%.*}
 
-    extract="$WORKDIR/${zip_name}.zip2sfs/"
-    result="${zip_name}.sfs"
+    extract="$WORKDIR/${zip_name}.zip2sqfs/"
+    result="${zip_name}.sqfs"
 
     unzip -n "${zip_path}" -d "${extract}"
     mksquashfs "${extract}" "${result}" -noappend
