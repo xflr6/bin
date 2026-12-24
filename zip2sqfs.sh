@@ -9,8 +9,8 @@ export PATH="/usr/bin:/bin"
 WORKDIR="/tmp"
 
 for zip_path in "$@"; do
-    zip_file=${zip_path##*/}
-    zip_name=${zip_file%.*}
+    zip_file="${zip_path##*/}"
+    zip_name="${zip_file%.*}"
 
     extract="$WORKDIR/${zip_name}.zip2sqfs/"
     result="${zip_name}.sqfs"
